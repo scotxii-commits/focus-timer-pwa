@@ -1,0 +1,5 @@
+const $=id=>document.getElementById(id);let mode='Focus',seconds=25*60,timer=null;const stats=JSON.parse(localStorage.getItem('focusStats')||'{"sessions":0,"minutes":0}');
+function render(){ $('mode').textContent=mode;$('time').textContent=String(Math.floor(seconds/60)).padStart(2,'0')+':'+String(seconds%60).padStart(2,'0');$('stats').textContent=`Completed focus sessions: ${stats.sessions} · Focus minutes: ${stats.minutes}`; }
+function reset(){clearInterval(timer);timer=null;mode='Focus';seconds=Number($('focusMinutes').value)*60;render();}
+function tick(){seconds--;if(seconds<0){if(mode==='Focus'){stats.sessions++;stats.minutes+=Number($('focusMinutes').value);localStorage.setItem('focusStats',JSON.stringify(stats));mode='Break';seconds=Number($('breakMinutes').value)*60;}else{mode='Focus';seconds=Number($('focusMinutes').value)*60;}}render();}
+$('start').onclick=()=>{if(!timer)timer=setInterval(tick,1000)};$('pause').onclick=()=>{clearInterval(timer);timer=null};$('reset').onclick=reset;$('focusMinutes').onchange=reset;render();if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js');
